@@ -8,16 +8,21 @@ TARGET_DIR="."
 WITH_SCHEMA=false
 WITH_AGENTS_MD=false
 FORCE=false
+INIT_TOOLS="none"
+NO_INIT=false
 
 usage() {
   cat <<'EOF'
 Usage: apply-jaski-openspec.sh [options]
 
-Apply Jaski's OpenSpec configuration (and optionally forked schema and AGENTS.md)
-to a target repository. Existing files are never overwritten unless --force is set.
+Initialize OpenSpec (if missing) and apply Jaski's OpenSpec configuration
+(and optionally forked schema and AGENTS.md) to a target repository.
+Existing files are never overwritten unless --force is set.
 
 Options:
   --target <dir>     Target repository directory (default: .)
+  --tools <tools>    Passed to `openspec init --tools` on fresh repos (default: none)
+  --no-init          Skip automatic `openspec init` on fresh repos
   --with-schema      Install openspec/schemas/jaski/ and set schema: jaski
   --with-agents-md   Install root AGENTS.md template
   --force            Overwrite existing config.yaml, AGENTS.md, or schema dir
@@ -34,6 +39,18 @@ while [[ $# -gt 0 ]]; do
       fi
       TARGET_DIR="$2"
       shift 2
+      ;;
+    --tools)
+      if [[ $# -lt 2 ]]; then
+        echo "Error: --tools requires a value (e.g. none, all, antigravity,claude)." >&2
+        exit 1
+      fi
+      INIT_TOOLS="$2"
+      shift 2
+      ;;
+    --no-init)
+      NO_INIT=true
+      shift
       ;;
     --with-schema)
       WITH_SCHEMA=true
@@ -59,11 +76,30 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-mkdir -p "${TARGET_DIR}/openspec"
 CONFIG_DEST="${TARGET_DIR}/openspec/config.yaml"
+HAD_PREEXISTING_CONFIG=false
+if [[ -e "${CONFIG_DEST}" ]]; then
+  HAD_PREEXISTING_CONFIG=true
+fi
+
+if [[ "${NO_INIT}" != "true" && ! -d "${TARGET_DIR}/openspec/specs" && ! -d "${TARGET_DIR}/openspec/changes" ]]; then
+  mkdir -p "${TARGET_DIR}"
+  if command -v openspec >/dev/null 2>&1; then
+    openspec init --tools "${INIT_TOOLS}" --no-animation --no-copilot-cloud "${TARGET_DIR}"
+    echo "[ok] Initialized OpenSpec in ${TARGET_DIR} (tools=${INIT_TOOLS})"
+    if [[ "${INIT_TOOLS}" == "none" ]]; then
+      echo "[tip] Pass --tools <list> (e.g. --tools antigravity,claude) to also generate tool-specific OpenSpec slash commands."
+    fi
+  else
+    echo "[warn] 'openspec' CLI not found on PATH; creating minimal openspec/{specs,changes} directories. Run 'openspec init' later for full CLI tooling."
+    mkdir -p "${TARGET_DIR}/openspec/specs" "${TARGET_DIR}/openspec/changes"
+  fi
+fi
+
+mkdir -p "${TARGET_DIR}/openspec"
 CONFIG_WRITTEN=false
 
-if [[ -e "${CONFIG_DEST}" && "${FORCE}" != "true" ]]; then
+if [[ "${HAD_PREEXISTING_CONFIG}" == "true" && "${FORCE}" != "true" ]]; then
   echo "[skip] ${CONFIG_DEST} already exists (pass --force to overwrite)."
 else
   cp "${ASSETS_DIR}/config.yaml" "${CONFIG_DEST}"
