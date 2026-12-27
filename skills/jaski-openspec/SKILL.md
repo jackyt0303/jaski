@@ -2,7 +2,7 @@
 name: jaski-openspec
 description: >-
   Bootstrap or update a repository's OpenSpec configuration using Jaski's
-  opinionated defaults (`openspec/config.yaml`, optional `AGENTS.md`, and an
+  opinionated defaults (`openspec/config.yaml`, `AGENTS.md`, and an
   optional forked `jaski` workflow schema preserving the standard
   proposal -> specs -> design -> tasks flow). Use when setting up OpenSpec in a
   new repo, updating `openspec/config.yaml` with deterministic testing rules, or
@@ -41,26 +41,22 @@ Use when you want the deterministic testing rules baked directly into the OpenSp
 
 ## Helper Script
 
-Use [apply-jaski-openspec.sh](./scripts/apply-jaski-openspec.sh) to apply either mode safely. On fresh repositories (no `openspec/specs/` or `openspec/changes/`), it automatically runs `openspec init --tools <tools> --no-animation --no-copilot-cloud` (default `--tools none`; falls back to creating `openspec/{specs,changes}` with a warning if `openspec` is not on `PATH`). Existing `config.yaml`, `AGENTS.md`, and `openspec/schemas/jaski` are never overwritten unless `--force` is passed:
+Use [apply-jaski-openspec.sh](./scripts/apply-jaski-openspec.sh) from inside your target repository to apply either mode. It runs against the current working directory, validates required skill files and assets upfront (failing fast with an error if any are missing, and warning if `.git` is absent), and automatically writes/updates `openspec/config.yaml` and `AGENTS.md` (with warnings when updating existing files). On fresh repositories (no `openspec/specs/` or `openspec/changes/`), it automatically runs `openspec init --tools <tools> --no-animation --no-copilot-cloud .` (default `--tools none`; falls back to creating `openspec/{specs,changes}` with a warning if `openspec` is not on `PATH`):
 
 ```bash
-# Fresh repo: auto-init OpenSpec (with tool slash commands) + config + jaski schema + AGENTS.md
-./scripts/apply-jaski-openspec.sh --target /path/to/repo --tools antigravity,claude --with-schema --with-agents-md
+cd /path/to/repo
 
-# Mode A: config.yaml only (auto-inits OpenSpec with --tools none if fresh)
-./scripts/apply-jaski-openspec.sh --target /path/to/repo
+# Mode A: auto-init (if fresh) + config.yaml + AGENTS.md
+/path/to/jaski/skills/jaski-openspec/scripts/apply-jaski-openspec.sh
 
-# Mode A + AGENTS.md
-./scripts/apply-jaski-openspec.sh --target /path/to/repo --with-agents-md
+# Mode B: auto-init (if fresh) + config.yaml (schema: jaski) + AGENTS.md + forked jaski schema
+/path/to/jaski/skills/jaski-openspec/scripts/apply-jaski-openspec.sh --with-schema
 
-# Mode B: forked jaski schema + config.yaml (schema: jaski) + AGENTS.md
-./scripts/apply-jaski-openspec.sh --target /path/to/repo --with-schema --with-agents-md
+# Fresh repo: auto-init OpenSpec (with tool slash commands) + config.yaml + AGENTS.md + jaski schema
+/path/to/jaski/skills/jaski-openspec/scripts/apply-jaski-openspec.sh --tools antigravity,claude --with-schema
 
 # Skip automatic `openspec init` on a fresh repo
-./scripts/apply-jaski-openspec.sh --target /path/to/repo --no-init
-
-# Overwrite existing config.yaml, AGENTS.md, or openspec/schemas/jaski
-./scripts/apply-jaski-openspec.sh --target /path/to/repo --with-schema --with-agents-md --force
+/path/to/jaski/skills/jaski-openspec/scripts/apply-jaski-openspec.sh --no-init
 ```
 
 ## Verification

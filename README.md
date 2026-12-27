@@ -6,7 +6,7 @@ Personal cross-agent skill collection and opinionated [OpenSpec](https://github.
 
 | Skill                                                                  | Description                                                                                                                                                                               |
 | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`jaski-openspec`](./skills/jaski-openspec/SKILL.md)                   | Applies Jaski's OpenSpec defaults (`openspec/config.yaml`, optional `AGENTS.md`, and optional forked `jaski` workflow schema preserving standard `proposal -> specs -> design -> tasks`). |
+| [`jaski-openspec`](./skills/jaski-openspec/SKILL.md)                   | Applies Jaski's OpenSpec defaults (`openspec/config.yaml`, `AGENTS.md`, and optional forked `jaski` workflow schema preserving standard `proposal -> specs -> design -> tasks`). |
 | [`openspec-testing-policy`](./skills/openspec-testing-policy/SKILL.md) | Deterministic, low-bloat testing policy for OpenSpec repositories anchored to 1-to-1 `Scenario:` ownership.                                                                               |
 
 ## Install
@@ -65,17 +65,19 @@ Because this repo includes a root [`plugin.json`](./plugin.json), you can also r
 
 ## Quick Usage (OpenSpec Bootstrap)
 
-After installing `jaski-openspec`, run the bundled script inside any project (or ask your agent to apply the `jaski-openspec` skill). On fresh repos without `openspec/specs/` or `openspec/changes/`, the script automatically runs `openspec init` first (`--tools` defaults to `none`; pass `--no-init` to skip):
+After installing `jaski-openspec`, run the bundled script from inside your target repository (or ask your agent to apply the `jaski-openspec` skill). It automatically updates `openspec/config.yaml` and `AGENTS.md`, validates required skill files and assets upfront, and on fresh repos without `openspec/specs/` or `openspec/changes/` runs `openspec init` first (`--tools` defaults to `none`; pass `--no-init` to skip):
 
 ```bash
-# Mode A: auto-init (if fresh) + config overlay using standard spec-driven schema
-./skills/jaski-openspec/scripts/apply-jaski-openspec.sh --target /path/to/repo --with-agents-md
+cd /path/to/repo
 
-# Mode B: auto-init (if fresh) + config + forked jaski schema + AGENTS.md template
-./skills/jaski-openspec/scripts/apply-jaski-openspec.sh --target /path/to/repo --with-schema --with-agents-md
+# Mode A: auto-init (if fresh) + config.yaml + AGENTS.md using standard spec-driven schema
+/path/to/jaski/skills/jaski-openspec/scripts/apply-jaski-openspec.sh
+
+# Mode B: auto-init (if fresh) + config.yaml + AGENTS.md + forked jaski schema
+/path/to/jaski/skills/jaski-openspec/scripts/apply-jaski-openspec.sh --with-schema
 
 # Fresh repo with tool-specific OpenSpec slash commands generated too
-./skills/jaski-openspec/scripts/apply-jaski-openspec.sh --target /path/to/repo --tools antigravity,claude --with-schema --with-agents-md
+/path/to/jaski/skills/jaski-openspec/scripts/apply-jaski-openspec.sh --tools antigravity,claude --with-schema
 ```
 
 ## Adding New Personal Skills
