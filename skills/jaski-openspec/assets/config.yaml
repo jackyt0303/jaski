@@ -1,0 +1,32 @@
+schema: spec-driven
+# Switch to `schema: jaski` if you installed openspec/schemas/jaski/
+
+context: |
+  Testing philosophy:
+  - Test Units of Behavior (OpenSpec Scenarios), not Units of Code (individual functions, helpers, or plain DTOs).
+  - 1-to-1 Scenario ownership: every testable OpenSpec `Scenario:` in `openspec/specs/*/spec.md` (or active change `specs/`) maps to 1 deterministic test (or 1 parametrized case) in 1 owning test file.
+  - Non-overlapping test boundaries (adapt filenames to this repository):
+    * Feature / Boundary suite (primary): public contracts (HTTP routes, CLI commands, service entry points), orchestration flows, permissions, error status codes, and multi-step invariants. Keep internal modules real; fake only external I/O boundaries via a shared boundary fake that records outbound payloads.
+    * Domain Engine suite (targeted): high-complexity pure/local logic (parsers, heuristics, pricing/scoring formulas, state machines, security classifiers) tested via public entry points with real in-memory inputs.
+    * External Adapter suite (small): provider/client config resolution, protocol fallback, retries, response parsing, and error normalization using a fake transport client at the outer SDK/HTTP boundary.
+    * Scale / Wiring Smoke suite (1-3 tests max): end-to-end wiring or large-payload smoke path using offline stubs only — never duplicate feature permutations here.
+  - Prefer reusable boundary fakes over static "demo/mock key" short-circuits so tests verify real outbound payloads, omission rules, fallback retries, and custom fixtures.
+
+rules:
+  tasks:
+    - Never emit per-layer test tasks (e.g., schema + unit + api + e2e) for the same capability or behavior.
+    - Every test task MUST cite the exact OpenSpec `Scenario:` name(s) it covers and name its single owning test file.
+    - Do not schedule tests for plain DTOs, type annotations, default values, enum/literal acceptance, or pass-through wrappers without custom validation logic.
+
+operations:
+  apply:
+    guidance: |
+      Testing guardrails:
+      1. Map each ADDED/MODIFIED OpenSpec `Scenario:` to 1 deterministic test (or 1 parametrized case) in its single owning file. Update or parametrize existing tests instead of appending overlapping variants.
+      2. Prefer reusable boundary fakes over canned demo mocks when testing feature/pipeline behavior.
+      3. Do-Not-Test Guardrails:
+         - No DTO / type-system boilerplate: never test model instantiation, default values, required-field validation errors, or enum/literal acceptance unless the model implements custom non-trivial validation logic.
+         - No multi-layer duplication: never test the same scenario in both a lower-level unit test and a boundary/API test (or both API and smoke/E2E). Pick ONE owning layer.
+         - No white-box / private coupling: never call private methods, assert internal helper call counts, assert exact prompt/SQL strings via mock call args, or assert logger prose or human-readable UI/progress/error copy. Assert structured outcomes (status codes, response fields, domain flags, event types, persisted state, and captured external payloads).
+         - No over-specified payloads or hardcoded heuristic magic numbers in boundary tests: test exact math formulas once in the Domain Engine suite; prefer partial matching and relational invariants (e.g., `after < before`) in boundary/API tests.
+         - Parametrize equivalent transport variants: use parametrized/table-driven tests for equivalent input channels (e.g., form field vs. HTTP header) instead of copying test bodies.
