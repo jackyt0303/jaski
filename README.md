@@ -14,19 +14,19 @@ Personal cross-agent skill collection and opinionated [OpenSpec](https://github.
 Preview all skills detected in this repository:
 
 ```bash
-npx skills add <your-github-username>/jaski --list
+npx skills add jackyt0303/jaski --list
 ```
 
 Install all skills globally across your coding agents:
 
 ```bash
-npx skills add <your-github-username>/jaski -g
+npx skills add jackyt0303/jaski -g
 ```
 
 Install a single skill:
 
 ```bash
-npx skills add <your-github-username>/jaski -g --skill jaski-openspec
+npx skills add jackyt0303/jaski -g --skill jaski-openspec
 ```
 
 Update installed skills later:
@@ -40,7 +40,7 @@ npx skills update
 Clone the repo locally and register the `skills/` directory in Antigravity's global config (`~/.gemini/config/skills.json`):
 
 ```bash
-git clone https://github.com/<your-github-username>/jaski.git ~/jaski
+git clone https://github.com/jackyt0303/jaski.git ~/jaski
 ```
 
 ```json
